@@ -1,0 +1,45 @@
+name: BrandiWarp
+main: ch.swissii.brandnetz.brandiwarp.BrandiWarp
+author: Swissii
+version: '1.0-SNAPSHOT'
+api-version: '1.21'
+load: POSTWORLD
+depend: [BrandiCore]
+softdepend: [Vault]
+
+commands:
+   warp:
+      aliases: [w, warps]
+      description: Warp-System
+
+permissions:
+   brandiwarp.warp.create:
+      description: Erlaubt das Erstellen eigener Warps
+      default: true
+   brandiwarp.warp.remove:
+      description: Erlaubt das Entfernen eigener Warps
+      default: true
+   brandiwarp.warp.removeadmin:
+      description: Erlaubt das Entfernen fremder Warps
+      default: op
+   brandiwarp.warp.modify:
+      description: Erlaubt das Bearbeiten eigener Warps
+      default: true
+   brandiwarp.warp.modifyadmin:
+      description: Erlaubt das Bearbeiten fremder Warps
+      default: op
+   brandiwarp.warp.list:
+      description: Erlaubt das Auflisten eigener Warps
+      default: true
+   brandiwarp.warp.help:
+      description: Zeigt die Hilfe an
+      default: true
+   brandiwarp.warp.beantragen:
+      description: Erlaubt das Beantragen eines oeffentlichen Warps
+      default: true
+   brandiwarp.warp.create.public:
+      description: Erlaubt das Erstellen oeffentlicher Warps
+      default: op
+   bn.warp.bypass:
+      description: Teleport auch zu nicht freigeschalteten Warps
+      default: op

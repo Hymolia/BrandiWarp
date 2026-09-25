@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="maven-antrun-" default="main">
+  <target name="main">
+    <copy file="/mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/target/BrandiWarp.jar" tofile="/home/swissii/Brandnetz_Projekt/lobby/plugins/BrandiWarp.jar" overwrite="true" />
+    <copy file="/mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/target/BrandiWarp.jar" tofile="/home/swissii/Brandnetz_Projekt/s1/plugins/BrandiWarp.jar" overwrite="true" />
+    <delete file="/mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/target/original-BrandiWarp.jar" failonerror="false" />
+  </target>
+</project>
