@@ -87,29 +87,22 @@ public final class BrandiWarp extends JavaPlugin {
         PluginSettingsApi settingsApi = Bukkit.getServicesManager().load(PluginSettingsApi.class);
         this.settings = settingsApi == null ? null : settingsApi.forPlugin(this);
 
-        getLogger().info("------------------------------------------------------------------");
-        BootLog.legacy(this, ChatColor.GOLD + "Verion: ("
-                + getDescription().getVersion() + ") erfolgreich aktiviert!");
-        BootLog.legacy(this, ChatColor.RED
-                + "Copyright by Swissii! Weitergabe ohne Erlaubnis ist verboten!");
-        BootLog.legacy(this, ChatColor.YELLOW + "Starte nun alle Prozesse!");
-        BootLog.legacy(this, ChatColor.YELLOW + "Status: ");
-        BootLog.legacy(this, ChatColor.GREEN + "[.◆.]"
-                + ChatColor.YELLOW + " Dienste werden alle geladen und in den Cache gesetzt...");
+        BootLog boot = BootLog.begin(this);
+        boot.root("Dienste werden alle geladen und in den Cache gesetzt...");
 
+        boot.open("Datenbank wird geladen...");
         (this.mySQL = new MySQL(this)).openConnection();
-        if (this.mySQL.checkConnection()) {
-            BootLog.legacy(this, ChatColor.WHITE + "  ╠≈> " + ChatColor.GRAY + "[0]"
-                    + ChatColor.YELLOW + " MySQL Verbindung... " + ChatColor.GREEN + ChatColor.BOLD + "OK!");
-        } else {
-            BootLog.legacy(this, ChatColor.WHITE + "  ╠≈> " + ChatColor.GRAY + "[0]"
-                    + ChatColor.YELLOW + " MySQL Verbindung... " + ChatColor.RED + ChatColor.BOLD + "ERROR!");
-        }
+        boolean dbOk = this.mySQL.checkConnection();
+        if (dbOk) boot.ok("MySQL-Verbindung hergestellt"); else boot.fail("MySQL-Verbindung fehlgeschlagen");
         this.db = new DatabaseConnection(this);
+        if (dbOk) boot.close("Datenbank wurde geladen"); else boot.closeFail("Datenbank nicht verfügbar");
 
-        setupEconomy();
-        setupPermissions();
+        boot.open("Vault wird geladen...");
+        if (setupEconomy()) boot.ok("Economy gefunden"); else boot.warn("Economy nicht gefunden");
+        if (setupPermissions()) boot.ok("Rechteverwaltung gefunden"); else boot.warn("Rechteverwaltung nicht gefunden");
+        boot.close("Vault wurde geladen");
 
+        boot.open("Warp-Befehle werden geladen...");
         this.commands.clear();
         this.commands.add(new HelpCommand());
         this.commands.add(new CreateCommand());
@@ -121,9 +114,10 @@ public final class BrandiWarp extends JavaPlugin {
         CommandHandler warpCommands = new CommandHandler(this);
         getCommand("warp").setExecutor(warpCommands);
         getCommand("warp").setTabCompleter(warpCommands);
+        boot.ok(this.commands.size() + " Befehle registriert");
+        boot.close("Warp-Befehle wurden geladen");
 
-        BootLog.legacy(this, ChatColor.YELLOW + " Plugin wurde erfolgreich gestartet!");
-        getLogger().info("------------------------------------------------------------------");
+        boot.finish("Boot vollständig");
     }
 
     private void declareSettingsSchema() {
