@@ -97,7 +97,7 @@
         <dependency>
             <groupId>ch.swissii.brandnetz.brandicore</groupId>
             <artifactId>brandicore-external</artifactId>
-            <version>6.3411.6003.1211</version>
+            <version>6.3411.6003.1212</version>
             <scope>provided</scope>
         </dependency>
 

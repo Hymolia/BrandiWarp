@@ -1,5 +1,7 @@
 package ch.swissii.brandnetz.brandiwarp;
 
+import ch.swissii.brandnetz.brandicore.external.boot.BootLog;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -86,22 +88,21 @@ public final class BrandiWarp extends JavaPlugin {
         this.settings = settingsApi == null ? null : settingsApi.forPlugin(this);
 
         getLogger().info("------------------------------------------------------------------");
-        Bukkit.getConsoleSender().sendMessage(String.valueOf(this.PREFFIX) + ChatColor.GOLD + "Verion: ("
+        BootLog.legacy(this, ChatColor.GOLD + "Verion: ("
                 + getDescription().getVersion() + ") erfolgreich aktiviert!");
-        Bukkit.getConsoleSender().sendMessage(String.valueOf(this.PREFFIX) + ChatColor.RED
+        BootLog.legacy(this, ChatColor.RED
                 + "Copyright by Swissii! Weitergabe ohne Erlaubnis ist verboten!");
-        Bukkit.getConsoleSender()
-                .sendMessage(String.valueOf(this.PREFFIX) + ChatColor.YELLOW + "Starte nun alle Prozesse!");
-        Bukkit.getConsoleSender().sendMessage(String.valueOf(this.PREFFIX) + ChatColor.YELLOW + "Status: ");
-        Bukkit.getConsoleSender().sendMessage(String.valueOf(this.PREFFIX) + ChatColor.GREEN + "[.◆.]"
+        BootLog.legacy(this, ChatColor.YELLOW + "Starte nun alle Prozesse!");
+        BootLog.legacy(this, ChatColor.YELLOW + "Status: ");
+        BootLog.legacy(this, ChatColor.GREEN + "[.◆.]"
                 + ChatColor.YELLOW + " Dienste werden alle geladen und in den Cache gesetzt...");
 
         (this.mySQL = new MySQL(this)).openConnection();
         if (this.mySQL.checkConnection()) {
-            Bukkit.getConsoleSender().sendMessage(this.PREFFIX + ChatColor.WHITE + "  ╠≈> " + ChatColor.GRAY + "[0]"
+            BootLog.legacy(this, ChatColor.WHITE + "  ╠≈> " + ChatColor.GRAY + "[0]"
                     + ChatColor.YELLOW + " MySQL Verbindung... " + ChatColor.GREEN + ChatColor.BOLD + "OK!");
         } else {
-            Bukkit.getConsoleSender().sendMessage(this.PREFFIX + ChatColor.WHITE + "  ╠≈> " + ChatColor.GRAY + "[0]"
+            BootLog.legacy(this, ChatColor.WHITE + "  ╠≈> " + ChatColor.GRAY + "[0]"
                     + ChatColor.YELLOW + " MySQL Verbindung... " + ChatColor.RED + ChatColor.BOLD + "ERROR!");
         }
         this.db = new DatabaseConnection(this);
@@ -121,7 +122,7 @@ public final class BrandiWarp extends JavaPlugin {
         getCommand("warp").setExecutor(warpCommands);
         getCommand("warp").setTabCompleter(warpCommands);
 
-        Bukkit.getConsoleSender().sendMessage(this.PREFFIX + ChatColor.YELLOW + " Plugin wurde erfolgreich gestartet!");
+        BootLog.legacy(this, ChatColor.YELLOW + " Plugin wurde erfolgreich gestartet!");
         getLogger().info("------------------------------------------------------------------");
     }
 
