@@ -31,6 +31,9 @@ permissions:
    brandiwarp.warp.list:
       description: Erlaubt das Auflisten eigener Warps
       default: true
+   brandiwarp.warp.db:
+      description: Erlaubt /w db <Name> (Warps aus der SQLite-Datenbank in db_files)
+      default: true
    brandiwarp.warp.help:
       description: Zeigt die Hilfe an
       default: true

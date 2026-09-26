@@ -110,6 +110,7 @@ public final class BrandiWarp extends JavaPlugin {
         this.commands.add(new RemoveCommand());
         this.commands.add(new ModifyCommand());
         this.commands.add(new ListCommand());
+        this.commands.add(new ch.swissii.brandnetz.brandiwarp.commandmanager.commands.DbWarpCommand());
         this.commands.add(new WarpCommand());
         CommandHandler warpCommands = new CommandHandler(this);
         getCommand("warp").setExecutor(warpCommands);

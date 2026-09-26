@@ -1,5 +1,6 @@
 ch/swissii/brandnetz/brandiwarp/more/getWarps.class
 ch/swissii/brandnetz/brandiwarp/mysql/DatabaseConnection.class
+ch/swissii/brandnetz/brandiwarp/commandmanager/commands/DbWarpCommand.class
 ch/swissii/brandnetz/brandiwarp/main/Utils.class
 ch/swissii/brandnetz/brandiwarp/commandmanager/commands/CreateCommand.class
 ch/swissii/brandnetz/brandiwarp/more/WarpPlayer.class
@@ -15,6 +16,7 @@ ch/swissii/brandnetz/brandiwarp/Warps.class
 ch/swissii/brandnetz/brandiwarp/BrandiWarp.class
 ch/swissii/brandnetz/brandiwarp/main/IconMenu$OptionClickEventHandler.class
 ch/swissii/brandnetz/brandiwarp/commandmanager/commands/CommandHandler.class
+ch/swissii/brandnetz/brandiwarp/commandmanager/commands/DbWarpCommand$Hit.class
 ch/swissii/brandnetz/brandiwarp/main/IconMenu.class
 ch/swissii/brandnetz/brandiwarp/mysql/Database.class
 ch/swissii/brandnetz/brandiwarp/commandmanager/commands/HelpCommand.class

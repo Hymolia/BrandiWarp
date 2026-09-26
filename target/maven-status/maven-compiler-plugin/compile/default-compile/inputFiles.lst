@@ -4,6 +4,7 @@
 /mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/src/main/java/ch/swissii/brandnetz/brandiwarp/commandmanager/commands/BeantragenCommand.java
 /mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/src/main/java/ch/swissii/brandnetz/brandiwarp/commandmanager/commands/CommandHandler.java
 /mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/src/main/java/ch/swissii/brandnetz/brandiwarp/commandmanager/commands/CreateCommand.java
+/mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/src/main/java/ch/swissii/brandnetz/brandiwarp/commandmanager/commands/DbWarpCommand.java
 /mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/src/main/java/ch/swissii/brandnetz/brandiwarp/commandmanager/commands/HelpCommand.java
 /mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/src/main/java/ch/swissii/brandnetz/brandiwarp/commandmanager/commands/ListCommand.java
 /mnt/549ADB389ADB14F8/Development/Brandnetz - Shop/BrandiWarp/src/main/java/ch/swissii/brandnetz/brandiwarp/commandmanager/commands/ModifyCommand.java
