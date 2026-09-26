@@ -9,7 +9,7 @@ softdepend: [Vault]
 
 commands:
    warp:
-      aliases: [w, warps]
+      aliases: [w, warps, brandiwarp, bwarp]
       description: Warp-System
 
 permissions:
