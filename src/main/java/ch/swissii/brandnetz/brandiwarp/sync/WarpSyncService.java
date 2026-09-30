@@ -77,6 +77,7 @@ public final class WarpSyncService {
         m.put("particle_enabled", w.isParticleEnabled()); m.put("particle_effect", w.getParticleEffect());
         m.put("hologram_enabled", w.isHologramEnabled()); m.put("hologram_lines", w.getHologramLines());
         m.put("revision", w.getRevision());
+        m.put("uses", w.getUses()); m.put("last_used_at", w.getLastUsedAt());
         return m;
     }
 

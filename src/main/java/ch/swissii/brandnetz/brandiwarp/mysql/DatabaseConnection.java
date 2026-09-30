@@ -222,6 +222,18 @@ public class DatabaseConnection {
 
   // ------------------------------------------------------------------ Panel-Sync (WarpSyncService)
 
+  /** Analytics: Teleport-Nutzung zaehlen (siehe WarpPlayer#playerTo). Bumpt bewusst NICHT die revision - reine Statistik, kein Konflikt-relevanter Zustand. */
+  public void recordUse(int id) {
+    try (PreparedStatement ps = this.plugin.getMySQL().getConnection().prepareStatement("UPDATE `" + table() + "` SET uses = uses + 1, last_used_at = ? WHERE id = ?")) {
+      ps.setLong(1, System.currentTimeMillis());
+      ps.setInt(2, id);
+      ps.executeUpdate();
+      fireChanged(id);
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
+  }
+
   public long getRevision(int id) {
     try (PreparedStatement ps = this.plugin.getMySQL().getConnection().prepareStatement("SELECT revision FROM `" + table() + "` WHERE id = ?")) {
       ps.setInt(1, id);
@@ -329,6 +341,9 @@ public class DatabaseConnection {
     w.setHologramEnabled(rs.getBoolean("hologram_enabled"));
     w.setHologramLines(rs.getString("hologram_lines"));
     w.setRevision(rs.getLong("revision"));
+    w.setUses(rs.getLong("uses"));
+    long lastUsed = rs.getLong("last_used_at");
+    w.setLastUsedAt(rs.wasNull() ? null : lastUsed);
     return w;
   }
 
@@ -339,7 +354,7 @@ public class DatabaseConnection {
     StringBuilder placeholders = new StringBuilder();
     for (int i = 0; i < ids.size(); i++) placeholders.append(i == 0 ? "?" : ",?");
     String sql = "SELECT id, warpName, status, playerUUID, player_name, X, Y, Z, YAW, PITCH, world, public, welcome_text, "
-            + "particle_enabled, particle_effect, hologram_enabled, hologram_lines, revision FROM `" + table() + "` WHERE id IN (" + placeholders + ")";
+            + "particle_enabled, particle_effect, hologram_enabled, hologram_lines, revision, uses, last_used_at FROM `" + table() + "` WHERE id IN (" + placeholders + ")";
     try (PreparedStatement ps = this.plugin.getMySQL().getConnection().prepareStatement(sql)) {
       int i = 1;
       for (Integer id : ids) ps.setInt(i++, id);
@@ -356,7 +371,7 @@ public class DatabaseConnection {
   public List<Warps> loadAllForSync() {
     List<Warps> out = new ArrayList<>();
     String sql = "SELECT id, warpName, status, playerUUID, player_name, X, Y, Z, YAW, PITCH, world, public, welcome_text, "
-            + "particle_enabled, particle_effect, hologram_enabled, hologram_lines, revision FROM `" + table() + "`";
+            + "particle_enabled, particle_effect, hologram_enabled, hologram_lines, revision, uses, last_used_at FROM `" + table() + "`";
     try (PreparedStatement ps = this.plugin.getMySQL().getConnection().prepareStatement(sql);
          ResultSet rs = ps.executeQuery()) {
       while (rs.next()) out.add(mapSyncRow(rs));

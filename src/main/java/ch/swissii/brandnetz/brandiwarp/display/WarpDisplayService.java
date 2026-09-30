@@ -49,7 +49,6 @@ public final class WarpDisplayService {
     }
 
     public void start() {
-        adoptOrphans();
         Bukkit.getScheduler().runTaskTimer(plugin, this::refreshAsync, 20L, REFRESH_TICKS);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tickParticles, 60L, PARTICLE_TICKS);
     }
@@ -57,16 +56,6 @@ public final class WarpDisplayService {
     public void shutdown() {
         for (TextDisplay d : holograms.values()) if (d != null && d.isValid()) d.remove();
         holograms.clear();
-    }
-
-    /** Nach einem Plugin-/Server-Neustart koennten von der letzten Sitzung noch Hologramme herumstehen (per PDC-Tag erkennbar) - einsammeln statt Duplikate zu spawnen. */
-    private void adoptOrphans() {
-        for (World w : Bukkit.getWorlds()) {
-            for (Entity e : w.getEntitiesByClass(TextDisplay.class)) {
-                Integer id = e.getPersistentDataContainer().get(TAG_KEY, PersistentDataType.INTEGER);
-                if (id != null) holograms.put(id, (TextDisplay) e);
-            }
-        }
     }
 
     private void refreshAsync() {
@@ -136,16 +125,16 @@ public final class WarpDisplayService {
             if (!aw.hologram) continue;
             seen.add(aw.id);
             Location loc = aw.loc.clone().add(0, 2.2, 0);
-            TextDisplay d = holograms.get(aw.id);
-            if (d == null || !d.isValid()) {
+            TextDisplay d = findOrAdopt(aw.id, loc);
+            if (d == null) {
                 d = aw.loc.getWorld().spawn(loc, TextDisplay.class, e -> {
                     e.setBillboard(Display.Billboard.CENTER);
                     e.setShadowed(true);
                     e.setSeeThrough(false);
                     e.getPersistentDataContainer().set(TAG_KEY, PersistentDataType.INTEGER, aw.id);
                 });
-                holograms.put(aw.id, d);
             } else if (!d.getLocation().equals(loc)) d.teleport(loc);
+            holograms.put(aw.id, d);
             d.text(buildText(aw));
         }
         // Hologramme entfernen, die nicht mehr (oder nicht mehr aktiviert) im Snapshot sind
@@ -154,6 +143,30 @@ public final class WarpDisplayService {
             if (en.getValue() != null && en.getValue().isValid()) en.getValue().remove();
             return true;
         });
+    }
+
+    /**
+     * Bugfix ("Er erstellt zu viele Armorstands, die Hologramme werden zu viel"): bei jedem Server-
+     * Neustart wurde bisher (ueber adoptOrphans() beim Boot) versucht, bereits vorhandene Hologramme
+     * anhand des PDC-Tags wiederzufinden - das schlug regelmaessig fehl, weil world.getEntitiesByClass()
+     * beim Boot nur Entities in bereits GELADENEN Chunks liefert (der Warp-Chunk ist zu diesem Zeitpunkt
+     * praktisch nie geladen), sodass jeder Neustart ein weiteres, ueberlagerndes TextDisplay erzeugte.
+     * Jetzt wird der Ziel-Chunk hier gezielt geladen (Location#getChunk() laedt bei Bedarf synchron
+     * nach - sicher, da apply() auf dem Main-Thread laeuft) und genau an dieser Stelle nach getaggten
+     * TextDisplays gesucht: eins wird uebernommen, alle weiteren (Leichen aus fruehren Neustarts) werden
+     * sofort entfernt statt sie stehen zu lassen.
+     */
+    private TextDisplay findOrAdopt(int warpId, Location loc) {
+        TextDisplay tracked = holograms.get(warpId);
+        if (tracked != null && !tracked.isValid()) tracked = null;
+        for (Entity e : loc.getChunk().getEntities()) {
+            if (!(e instanceof TextDisplay td)) continue;
+            Integer tagId = td.getPersistentDataContainer().get(TAG_KEY, PersistentDataType.INTEGER);
+            if (tagId == null || tagId != warpId) continue;
+            if (tracked == null) tracked = td;
+            else if (!td.getUniqueId().equals(tracked.getUniqueId())) td.remove();
+        }
+        return tracked;
     }
 
     private Component buildText(ActiveWarp aw) {

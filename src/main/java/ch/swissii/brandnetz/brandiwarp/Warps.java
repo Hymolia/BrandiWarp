@@ -24,6 +24,8 @@ public class Warps
     private boolean hologramEnabled;
     private String hologramLines;
     private long revision;
+    private long uses;
+    private Long lastUsedAt;
 
     public Warps() {
     }
@@ -155,5 +157,21 @@ public class Warps
 
     public void setRevision(final long revision) {
         this.revision = revision;
+    }
+
+    public long getUses() {
+        return this.uses;
+    }
+
+    public void setUses(final long uses) {
+        this.uses = uses;
+    }
+
+    public Long getLastUsedAt() {
+        return this.lastUsedAt;
+    }
+
+    public void setLastUsedAt(final Long lastUsedAt) {
+        this.lastUsedAt = lastUsedAt;
     }
 }

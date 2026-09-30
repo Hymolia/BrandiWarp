@@ -53,7 +53,11 @@ public class MySQL extends Database {
                             + "ADD COLUMN IF NOT EXISTS particle_enabled TINYINT(1) NOT NULL DEFAULT 0, "
                             + "ADD COLUMN IF NOT EXISTS particle_effect VARCHAR(40) NULL, "
                             + "ADD COLUMN IF NOT EXISTS hologram_enabled TINYINT(1) NOT NULL DEFAULT 0, "
-                            + "ADD COLUMN IF NOT EXISTS hologram_lines LONGTEXT NULL");
+                            + "ADD COLUMN IF NOT EXISTS hologram_lines LONGTEXT NULL, "
+                            // Analytics: Teleport-Nutzung je Warp (Panel-Anzeige) - last_used_at als Epoch-Millis,
+                            // damit keine Zeitzonen-/TIMESTAMP-Rangeprobleme entstehen.
+                            + "ADD COLUMN IF NOT EXISTS uses BIGINT NOT NULL DEFAULT 0, "
+                            + "ADD COLUMN IF NOT EXISTS last_used_at BIGINT NULL");
                     // Ack-Idempotenz fuer vom Panel kommende Outbox-Events (siehe WarpSyncService.apply()) -
                     // Redelivery bei verlorenem Ack darf ein Event nicht doppelt anwenden.
                     statement.executeUpdate("CREATE TABLE IF NOT EXISTS warp_applied_events ("

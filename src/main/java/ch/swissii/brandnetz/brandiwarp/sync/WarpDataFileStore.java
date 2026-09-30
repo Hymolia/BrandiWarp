@@ -78,7 +78,8 @@ public final class WarpDataFileStore {
             data.put("public", w.isPublic()); data.put("welcome_text", w.getWelcomeText());
             data.put("particle_enabled", w.isParticleEnabled()); data.put("particle_effect", w.getParticleEffect());
             data.put("hologram_enabled", w.isHologramEnabled()); data.put("hologram_lines", w.getHologramLines());
-            data.put("revision", w.getRevision()); data.put("saved_at", java.time.Instant.now().toString());
+            data.put("revision", w.getRevision()); data.put("uses", w.getUses()); data.put("last_used_at", w.getLastUsedAt());
+            data.put("saved_at", java.time.Instant.now().toString());
             byte[] plain = om.writeValueAsBytes(data);
 
             byte[] iv = new byte[12];

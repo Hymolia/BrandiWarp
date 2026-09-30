@@ -52,14 +52,17 @@ public class WarpPlayer
                         st.setString(2, plugin.getServer().getName());
                         final ResultSet rs = st.executeQuery();
                         if (rs.next()) {
+                            final int warpId = rs.getInt("id");
                             if (rs.getInt("status") > 0) {
                                 if (player.isOp() || player.getUniqueId().toString().equals(rs.getString("playerUUID")) || player.hasPermission("bn.warp.bypass")) {
                                     if (rs.getString("welcome_text") == null) {
                                         player.teleport(w.getInLocation());
+                                        plugin.db.recordUse(warpId);
                                         Utils.sendMessage((CommandSender)player, String.valueOf(plugin.PREFFIX) + " &fWillkommen bei: [&c" + name + "&f] - &c[Nicht freigeschalten!]");
                                     }
                                     else {
                                         player.teleport(w.getInLocation());
+                                        plugin.db.recordUse(warpId);
                                         Utils.sendMessage((CommandSender)player, String.valueOf(plugin.PREFFIX) + " &f" + rs.getString("welcome_text") + " - &c[Nicht freigeschalten!]");
                                     }
                                 }
@@ -69,10 +72,12 @@ public class WarpPlayer
                             }
                             else if (rs.getString("welcome_text") == null) {
                                 player.teleport(w.getInLocation());
+                                plugin.db.recordUse(warpId);
                                 Utils.sendMessage((CommandSender)player, String.valueOf(plugin.PREFFIX) + " &fWillkommen bei: [&c" + name + "&f]");
                             }
                             else {
                                 player.teleport(w.getInLocation());
+                                plugin.db.recordUse(warpId);
                                 Utils.sendMessage((CommandSender)player, String.valueOf(plugin.PREFFIX) + " &f" + rs.getString("welcome_text"));
                             }
                         }
