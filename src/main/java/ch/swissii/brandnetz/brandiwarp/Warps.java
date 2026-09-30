@@ -10,13 +10,21 @@ import org.bukkit.OfflinePlayer;
 
 public class Warps
 {
+    private int id;
     private String playerUUID;
+    private String playerName;
     private String warpName;
     private double[] location;
     private String world;
     private boolean isPublic;
     private String status;
-    
+    private String welcomeText;
+    private boolean particleEnabled;
+    private String particleEffect;
+    private boolean hologramEnabled;
+    private String hologramLines;
+    private long revision;
+
     public Warps() {
     }
     
@@ -83,5 +91,69 @@ public class Warps
     
     public void setStatus(final String status) {
         this.status = status;
+    }
+
+    public int getId() {
+        return this.id;
+    }
+
+    public void setId(final int id) {
+        this.id = id;
+    }
+
+    public String getPlayerName() {
+        return this.playerName;
+    }
+
+    public void setPlayerName(final String playerName) {
+        this.playerName = playerName;
+    }
+
+    public String getWelcomeText() {
+        return this.welcomeText;
+    }
+
+    public void setWelcomeText(final String welcomeText) {
+        this.welcomeText = welcomeText;
+    }
+
+    public boolean isParticleEnabled() {
+        return this.particleEnabled;
+    }
+
+    public void setParticleEnabled(final boolean particleEnabled) {
+        this.particleEnabled = particleEnabled;
+    }
+
+    public String getParticleEffect() {
+        return this.particleEffect;
+    }
+
+    public void setParticleEffect(final String particleEffect) {
+        this.particleEffect = particleEffect;
+    }
+
+    public boolean isHologramEnabled() {
+        return this.hologramEnabled;
+    }
+
+    public void setHologramEnabled(final boolean hologramEnabled) {
+        this.hologramEnabled = hologramEnabled;
+    }
+
+    public String getHologramLines() {
+        return this.hologramLines;
+    }
+
+    public void setHologramLines(final String hologramLines) {
+        this.hologramLines = hologramLines;
+    }
+
+    public long getRevision() {
+        return this.revision;
+    }
+
+    public void setRevision(final long revision) {
+        this.revision = revision;
     }
 }

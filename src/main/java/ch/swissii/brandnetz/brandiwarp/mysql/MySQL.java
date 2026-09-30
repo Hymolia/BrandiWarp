@@ -45,6 +45,20 @@ public class MySQL extends Database {
                             + "player_name VARCHAR(16) NOT NULL DEFAULT '', welcome_text TEXT NULL, "
                             + "PRIMARY KEY (id), UNIQUE KEY uq_warp_name (warpName)) "
                             + "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+                    // Panel-Sync (Projection+Outbox, wie BrandiLand): revision fuer Konflikterkennung,
+                    // particle_*/hologram_* fuer die im Panel konfigurierten Warp-Hologramme/Partikel.
+                    // ADD COLUMN IF NOT EXISTS ist idempotent - laeuft bei jedem Boot gefahrlos erneut.
+                    statement.executeUpdate("ALTER TABLE `" + table + "` "
+                            + "ADD COLUMN IF NOT EXISTS revision BIGINT NOT NULL DEFAULT 0, "
+                            + "ADD COLUMN IF NOT EXISTS particle_enabled TINYINT(1) NOT NULL DEFAULT 0, "
+                            + "ADD COLUMN IF NOT EXISTS particle_effect VARCHAR(40) NULL, "
+                            + "ADD COLUMN IF NOT EXISTS hologram_enabled TINYINT(1) NOT NULL DEFAULT 0, "
+                            + "ADD COLUMN IF NOT EXISTS hologram_lines LONGTEXT NULL");
+                    // Ack-Idempotenz fuer vom Panel kommende Outbox-Events (siehe WarpSyncService.apply()) -
+                    // Redelivery bei verlorenem Ack darf ein Event nicht doppelt anwenden.
+                    statement.executeUpdate("CREATE TABLE IF NOT EXISTS warp_applied_events ("
+                            + "event_id VARCHAR(36) NOT NULL PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) "
+                            + "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
                 }
                 this.schemaInitialized = true;
             }

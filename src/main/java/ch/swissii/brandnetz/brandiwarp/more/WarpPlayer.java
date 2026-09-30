@@ -46,7 +46,10 @@ public class WarpPlayer
                         PreparedStatement st = plugin.getMySQL().getConnection().prepareStatement(
                                 "SELECT * FROM `" + plugin.db.getTableName() + "` WHERE warpName = ? AND server = ?");
                         st.setString(1, name);
-                        st.setString(2, plugin.getServer().getMotd());
+                        // Bugfix: addTo() legt Warps mit getName() ab (siehe DatabaseConnection#addTo), hier stand
+                        // bisher getMotd() - je nach Server-MOTD fand diese Abfrage den eigenen Warp NIE wieder
+                        // ("Dieser Warp wurde nicht auf diesem Server gefunden!").
+                        st.setString(2, plugin.getServer().getName());
                         final ResultSet rs = st.executeQuery();
                         if (rs.next()) {
                             if (rs.getInt("status") > 0) {

@@ -57,7 +57,9 @@ public class CreateCommand extends BaseCommand
             }
             if (!this.args.get(0).equalsIgnoreCase("c")) {
                 highlightLandLocation(this.player.getLocation(), Effect.ANVIL_BREAK, 1, "", this.player.getLocation().getChunk());
-                this.plugin.db.addTo(new Warps(playerUuid, this.args.get(0), loc, l.getWorld().getName(), isPublic, null));
+                final Warps newWarp = new Warps(playerUuid, this.args.get(0), loc, l.getWorld().getName(), isPublic, null);
+                newWarp.setPlayerName(this.player.getName());
+                this.plugin.db.addTo(newWarp);
                 Utils.sendMessage(this.sender, String.valueOf(this.plugin.PREFFIX) + "Du hast erfolgreich einen Warp erstellt {&6" + this.args.get(0) + "&f]");
             }
         }

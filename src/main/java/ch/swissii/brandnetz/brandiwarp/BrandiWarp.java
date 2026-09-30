@@ -25,8 +25,10 @@ import ch.swissii.brandnetz.brandiwarp.commandmanager.commands.ModifyCommand;
 import ch.swissii.brandnetz.brandiwarp.commandmanager.commands.RemoveCommand;
 import ch.swissii.brandnetz.brandiwarp.commandmanager.commands.WarpCommand;
 import ch.swissii.brandnetz.brandiwarp.data.Layer;
+import ch.swissii.brandnetz.brandiwarp.display.WarpDisplayService;
 import ch.swissii.brandnetz.brandiwarp.mysql.DatabaseConnection;
 import ch.swissii.brandnetz.brandiwarp.mysql.MySQL;
+import ch.swissii.brandnetz.brandiwarp.sync.WarpSyncService;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.permission.Permission;
 
@@ -47,6 +49,8 @@ public final class BrandiWarp extends JavaPlugin {
     private PluginSettings settings;
     private MySQL mySQL;
     public DatabaseConnection db;
+    private WarpDisplayService displayService;
+    private WarpSyncService syncService;
     private final List<BaseCommand> commands = new ArrayList<>();
 
     @Override
@@ -118,6 +122,22 @@ public final class BrandiWarp extends JavaPlugin {
         boot.ok(this.commands.size() + " Befehle registriert");
         boot.close("Warp-Befehle wurden geladen");
 
+        boot.open("Hologramme und Partikel werden geladen...");
+        if (dbOk) {
+            this.displayService = new WarpDisplayService(this);
+            this.displayService.start();
+            boot.ok("Hologramm-/Partikel-Dienst gestartet");
+        } else boot.warn("Ohne Datenbank keine Hologramme/Partikel");
+        boot.close("Hologramme und Partikel wurden geladen");
+
+        boot.open("Panel-Synchronisation wird gestartet...");
+        if (dbOk) {
+            this.syncService = new WarpSyncService(this, this.db);
+            this.syncService.start();
+            boot.ok("Warp-Sync-Dienst gestartet");
+        } else boot.warn("Ohne Datenbank keine Panel-Synchronisation");
+        boot.close("Panel-Synchronisation wurde gestartet");
+
         boot.finish("Boot vollständig");
     }
 
@@ -176,6 +196,7 @@ public final class BrandiWarp extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (this.displayService != null) this.displayService.shutdown();
         Bukkit.getConsoleSender().sendMessage(ChatColor.BOLD + "[BrandiWarp] " + ChatColor.RESET
                 + ChatColor.RED + "Plugin wurde deaktiviert!");
     }

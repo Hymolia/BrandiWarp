@@ -49,7 +49,9 @@ public class BeantragenCommand extends BaseCommand
             }
             else {
                 highlightLandLocation(this.player.getLocation(), Effect.EXTINGUISH, 1, "", this.player.getLocation().getChunk());
-                this.plugin.db.addTo(new Warps(playerUuid, this.args.get(0), loc, l.getWorld().getName(), false, null));
+                final Warps newWarp = new Warps(playerUuid, this.args.get(0), loc, l.getWorld().getName(), false, null);
+                newWarp.setPlayerName(this.player.getName());
+                this.plugin.db.addTo(newWarp);
                 Utils.sendMessage(this.sender, String.valueOf(this.plugin.PREFFIX) + "Du hast erfolgreich einen Warp beantragt {&6" + this.args.get(0) + "&f}");
                 Utils.sendMessage(this.sender, String.valueOf(this.plugin.PREFFIX) + "Bitte beachte das nur du diesen Punkt benutzen kannst! Warte auf die Freischaltung");
             }
