@@ -19,6 +19,8 @@ public class DatabaseConnection {
   private final BrandiWarp plugin;
   /** Wird nach jeder erfolgreichen Mutation mit der betroffenen Warp-id aufgerufen (siehe WarpSyncService.start()). */
   private IntConsumer changeHook = id -> {};
+  /** Wird nach dem Loeschen einer Warp mit ihrem (ehemaligen) Namen aufgerufen - fuer WarpDataFileStore#delete. */
+  private java.util.function.Consumer<String> deleteHook = name -> {};
 
   public DatabaseConnection(BrandiWarp plugin) {
     this.plugin = plugin;
@@ -28,8 +30,16 @@ public class DatabaseConnection {
     this.changeHook = hook == null ? id -> {} : hook;
   }
 
+  public void setDeleteHook(java.util.function.Consumer<String> hook) {
+    this.deleteHook = hook == null ? name -> {} : hook;
+  }
+
   private void fireChanged(int id) {
     try { this.changeHook.accept(id); } catch (Exception ignored) {}
+  }
+
+  private void fireDeleted(String warpName) {
+    try { this.deleteHook.accept(warpName); } catch (Exception ignored) {}
   }
 
   /** id einer Warp per Name nachschlagen - fuer die bestehenden namensbasierten Mutationsmethoden, deren Aufrufer die id nicht kennen. */
@@ -199,7 +209,10 @@ public class DatabaseConnection {
       ps.setString(1, w.getWarpName());
       boolean ok = ps.executeUpdate() != 0;
       ps.close();
-      if (ok && id != null) fireChanged(id);
+      if (ok) {
+        fireDeleted(w.getWarpName());
+        if (id != null) fireChanged(id);
+      }
       return ok;
     } catch (SQLException e) {
       e.printStackTrace();
@@ -275,12 +288,27 @@ public class DatabaseConnection {
   }
 
   public boolean applyDelete(int id) {
+    String warpName = nameForId(id);
     try (PreparedStatement ps = this.plugin.getMySQL().getConnection().prepareStatement("DELETE FROM `" + table() + "` WHERE id = ?")) {
       ps.setInt(1, id);
-      return ps.executeUpdate() != 0;
+      boolean ok = ps.executeUpdate() != 0;
+      if (ok) fireDeleted(warpName);
+      return ok;
     } catch (SQLException e) {
       e.printStackTrace();
       return false;
+    }
+  }
+
+  private String nameForId(int id) {
+    try (PreparedStatement ps = this.plugin.getMySQL().getConnection().prepareStatement("SELECT warpName FROM `" + table() + "` WHERE id = ?")) {
+      ps.setInt(1, id);
+      try (ResultSet rs = ps.executeQuery()) {
+        return rs.next() ? rs.getString(1) : null;
+      }
+    } catch (SQLException e) {
+      e.printStackTrace();
+      return null;
     }
   }
 

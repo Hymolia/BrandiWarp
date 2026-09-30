@@ -30,6 +30,7 @@ public final class WarpSyncService {
 
     private final BrandiWarp plugin;
     private final DatabaseConnection db;
+    private final WarpDataFileStore fileStore;
     private final ObjectMapper om = new ObjectMapper();
     private final Set<Integer> dirty = ConcurrentHashMap.newKeySet();
     private final AtomicBoolean pushing = new AtomicBoolean(), polling = new AtomicBoolean(), fullRunning = new AtomicBoolean();
@@ -38,10 +39,12 @@ public final class WarpSyncService {
     public WarpSyncService(BrandiWarp plugin, DatabaseConnection db) {
         this.plugin = plugin;
         this.db = db;
+        this.fileStore = new WarpDataFileStore(plugin);
     }
 
     public void start() {
         db.setChangeHook(dirty::add);
+        db.setDeleteHook(fileStore::delete);
         Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, this::pushDirty, 40L, 40L);             // alle 2s
         Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, this::pollChanges, 100L, 100L);         // alle 5s
         Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, this::fullSync, 20L * 25, 20L * 300);   // Start + alle 5min
@@ -85,7 +88,7 @@ public final class WarpSyncService {
         dirty.removeAll(ids);
         try {
             List<Map<String, Object>> warps = new ArrayList<>();
-            for (Warps w : db.loadForSync(ids)) warps.add(toJson(w));
+            for (Warps w : db.loadForSync(ids)) { fileStore.write(w); warps.add(toJson(w)); }
             Map<String, Object> body = new LinkedHashMap<>(); body.put("full", false); body.put("warps", warps);
             post("/api/brandiwarp/v1/warps/snapshot", body).whenComplete((r, e) -> { if (e != null) dirty.addAll(ids); pushing.set(false); });
         } catch (Throwable t) { dirty.addAll(ids); pushing.set(false); }
@@ -96,6 +99,7 @@ public final class WarpSyncService {
         if (pushing.get()) { fullRunning.set(false); return; }
         try {
             List<Warps> all = db.loadAllForSync();
+            for (Warps w : all) fileStore.write(w);
             String run = UUID.randomUUID().toString();
             int total = all.size(), batch = 25, sent = 0;
             boolean pushFailed = false;
@@ -159,6 +163,8 @@ public final class WarpSyncService {
             }
             if (newRevision < 0) return result(eventId, "FAILED", current, "apply_failed");
             db.markEventApplied(eventId);
+            List<Warps> fresh = db.loadForSync(java.util.List.of(id));
+            if (!fresh.isEmpty()) fileStore.write(fresh.get(0));
             return result(eventId, "APPLIED", newRevision, null);
         } catch (Throwable t) { return result(eventId, "FAILED", -1, t.getClass().getSimpleName()); }
     }
